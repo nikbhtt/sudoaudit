@@ -1,0 +1,22 @@
+# Example sudoers for a mixed web / data host (synthetic)
+Defaults        env_reset
+Defaults        mail_badpass
+Defaults        secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+Defaults        env_keep += "LD_LIBRARY_PATH PYTHONPATH"
+Defaults        timestamp_timeout=-1
+
+User_Alias      WEBOPS = alice, bob
+Cmnd_Alias      LOGS = /usr/bin/less /var/log/*, /bin/cat /var/log/nginx/*
+Cmnd_Alias      SVC = /usr/bin/systemctl restart nginx, \
+                      /usr/bin/systemctl reload nginx
+
+root    ALL=(ALL:ALL) ALL
+%sudo   ALL=(ALL:ALL) ALL
+
+WEBOPS  ALL=(root) NOPASSWD: SVC, LOGS
+deploy  ALL=(root) NOPASSWD: ALL
+etl     ALL=(root) NOPASSWD: /opt/etl/bin/run_job.sh, /usr/bin/python3 /opt/etl/sync.py
+%users  ALL=(root) /usr/bin/apt-get update
+backup  ALL=(root) NOPASSWD:SETENV: /usr/local/bin/backup.sh
+
+#includedir /etc/sudoers.d

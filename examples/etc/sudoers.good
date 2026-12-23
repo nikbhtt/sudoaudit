@@ -1,0 +1,10 @@
+Defaults env_reset
+Defaults use_pty
+Defaults logfile=/var/log/sudo.log
+Defaults timestamp_timeout=5
+Defaults secure_path="/usr/sbin:/usr/bin:/sbin:/bin"
+
+Cmnd_Alias NGINX = /usr/bin/systemctl reload nginx, /usr/sbin/nginx -t
+%webops ALL=(root) NGINX
+%webops ALL=(root) sudoedit /etc/nginx/nginx.conf
+root    ALL=(ALL:ALL) ALL
