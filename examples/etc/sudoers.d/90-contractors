@@ -1,0 +1,3 @@
+# contractor access added in a hurry
+carol   ALL=(root) /usr/bin/vim /etc/nginx/nginx.conf
+dave    ALL=(root) tcpdump
