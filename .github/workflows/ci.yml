@@ -1,0 +1,26 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+      - name: Bad example fails, good example is clean
+        run: |
+          chmod 0757 examples/opt/etl/bin   # git does not store directory modes
+          set +e
+          sudoaudit examples/etc/sudoers --md report.md
+          test $? -eq 1 || exit 1
+          set -e
+          sudoaudit examples/etc/sudoers.good --root examples --fail-on info
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Audit the runner's own sudoers (read-only, report only)
+        run: sudo cat /etc/sudoers > runner-sudoers && sudoaudit runner-sudoers --fail-on none
